@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word of God Game</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#eaf4ff;color:#073763;text-align:center}
+body.dark{background:#071426;color:#fff}.box{max-width:650px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:20px;padding:25px;box-shadow:0 5px 20px #0002;margin-top:20px}
+body.dark .card{background:#102a4c}button{display:block;width:100%;padding:15px;margin:10px 0;border:0;border-radius:12px;background:#1677ff;color:#fff;font-size:18px;cursor:pointer}
+button:hover{background:#005fd1}.ans{background:#eef6ff;color:#073763;border:2px solid #1677ff}
+.good{background:#16a34a!important;color:#fff!important}.bad{background:#dc2626!important;color:#fff!important}
+select{padding:12px;font-size:17px;border-radius:10px;width:100%}.top{display:flex;justify-content:space-between;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}.mem{height:80px;font-size:15px}
+</style></head><body><div class="box">
+<h1>✝️ Word of God Game</h1>
+<button onclick="document.body.classList.toggle('dark')">🌙 Dark Mode</button>
+<div class="card" id="menu">
+<h2>Choose Level</h2>
+<select id="level"><option>Easy</option><option>Medium</option><option>Hard</option></select>
+<h2>Choose Game</h2>
+<button onclick="start('quiz')">❓ Bible Quiz</button>
+<button onclick="start('verse')">📖 Fill the Verse</button>
+<button onclick="start('who')">👤 Who Am I?</button>
+<button onclick="start('tf')">✅ True or False</button>
+<button onclick="memory()">🃏 Memory Match</button>
+<p>🏆 Best Score: <b id="best">0</b></p></div>
+<div class="card" id="game" style="display:none">
+<div class="top"><span>⭐ <span id="score">0</span></span><span>❤️ <span id="lives">3</span></span><span>⏰ <span id="time">15</span></span></div>
+<h2 id="q"></h2><div id="opts"></div><p id="msg"></p>
+<button onclick="location.reload()">🏠 Home</button></div></div>
+<script>
+const D=[
+["quiz","Easy","Who built the ark?",["Noah","Moses","David","Paul"],0],
+["quiz","Easy","How many disciples did Jesus have?",["10","12","7","40"],1],
+["quiz","Medium","Who was swallowed by a big fish?",["Peter","Jonah","John","Adam"],1],
+["quiz","Medium","Where was Jesus born?",["Nazareth","Jerusalem","Bethlehem","Egypt"],2],
+["quiz","Hard","Who was the mother of Samuel?",["Ruth","Hannah","Esther","Mary"],1],
+["quiz","Hard","How many books are in the Bible?",["66","73","40","27"],0],
+["verse","Easy","The Lord is my ____, I shall not want.",["King","Shepherd","Father","Rock"],1],
+["verse","Easy","In the beginning God created the ____ and earth.",["Sea","Heaven","Light","Man"],1],
+["verse","Medium","I can do all things through ____ who strengthens me.",["God","Christ","Faith","Prayer"],1],
+["verse","Medium","Faith comes by ____.",["Seeing","Hearing","Praying","Fasting"],1],
+["verse","Hard","Your word is a lamp to my ____.",["Heart","Feet","Path","Soul"],1],
+["verse","Hard","Be still, and know that I am ____.",["Lord","God","King","Holy"],1],
+["who","Easy","I killed Goliath with a stone. Who am I?",["Saul","David","Samson","Joshua"],1],
+["who","Easy","I led Israel out of Egypt. Who am I?",["Aaron","Moses","Joseph","Abraham"],1],
+["who","Medium","I was sold by my brothers. Who am I?",["Benjamin","Joseph","Isaac","Jacob"],1],
+["who","Medium","I denied Jesus three times. Who am I?",["John","Judas","Peter","Thomas"],2],
+["who","Hard","I wrote many Psalms and was king. Who am I?",["Solomon","David","Hezekiah","Josiah"],1],
+["who","Hard","I was queen and saved my people. Who am I?",["Ruth","Esther","Deborah","Naomi"],1],
+["tf","Easy","Jesus turned water into wine.",["True","False"],0],
+["tf","Easy","Moses built the ark.",["True","False"],1],
+["tf","Medium","Paul wrote letters in the New Testament.",["True","False"],0],
+["tf","Medium","There are 10 books in the Old Testament.",["True","False"],1],
+["tf","Hard","The book of Revelation is the last book.",["True","False"],0],
+["tf","Hard","Samson lost strength when his nails were cut.",["True","False"],1]];
+let list=[],i=0,score=0,lives=3,timer,time=15;
+best.textContent=localStorage.best||0;
+function beep(f){let a=new AudioContext(),o=a.createOscillator();o.frequency.value=f;o.connect(a.destination);o.start();o.stop(a.currentTime+.2)}
+function start(m){let lv=level.value;list=D.filter(x=>x[0]==m&&x[1]==lv).sort(()=>Math.random()-.5);i=0;score=0;lives=3;show()}
+function show(){menu.style.display='none';game.style.display='block';update();
+if(i>=list.length||lives<=0){q.textContent=lives<=0?'💔 Game Over':'🎉 You Finished!';opts.innerHTML='';msg.textContent='Score: '+score;if(score>(localStorage.best||0))localStorage.best=score;return}
+let x=list[i];q.textContent=x[2];opts.innerHTML='';msg.textContent='';
+x[3].forEach((a,n)=>{let b=document.createElement('button');b.className='ans';b.textContent=a;b.onclick=()=>answer(n,b,x[4]);opts.appendChild(b)});
+time=15;clearInterval(timer);timer=setInterval(()=>{time--;document.getElementById('time').textContent=time;if(time<=0)answer(-1,null,x[4])},1000)}
+function answer(n,b,c){clearInterval(timer);let btns=[...opts.children];btns[c].classList.add('good');
+if(n==c){score+=10;beep(800);msg.textContent='✅ Correct!'}else{lives--;beep(200);if(b)b.classList.add('bad');msg.textContent='❌ Wrong'}
+update();setTimeout(()=>{i++;show()},1200)}
+function update(){document.getElementById('score').textContent=score;document.getElementById('lives').textContent=lives;document.getElementById('time').textContent=time}
+function memory(){menu.style.display='none';game.style.display='block';q.textContent='Match the pairs';msg.textContent='';opts.className='grid';opts.innerHTML='';
+let cards=['Noah','Ark','David','Goliath','Moses','Red Sea','Jesus','Cross','Noah','Ark','David','Goliath','Moses','Red Sea','Jesus','Cross'].sort(()=>Math.random()-.5);
+let open=[],done=0;score=0;lives=3;update();
+cards.forEach(c=>{let b=document.createElement('button');b.className='mem';b.textContent='✝️';b.onclick=()=>{if(b.textContent!='✝️')return;b.textContent=c;open.push(b);
+if(open.length==2){let pair={'Noah':'Ark','Ark':'Noah','David':'Goliath','Goliath':'David','Moses':'Red Sea','Red Sea':'Moses','Jesus':'Cross','Cross':'Jesus'};
+if(pair[open[0].textContent]==open[1].textContent){score+=20;done+=2;beep(800);open=[];if(done==16)msg.textContent='🎉 You Win! Score '+score}
+else{beep(200);setTimeout(()=>{open.forEach(x=>x.textContent='✝️');open=[]},800)}update()}};opts.appendChild(b)})}
+</script></body></html>
