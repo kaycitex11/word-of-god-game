@@ -92,3 +92,32 @@ if(open.length==2){let pair={'Noah':'Ark','Ark':'Noah','David':'Goliath','Goliat
 if(pair[open[0].textContent]==open[1].textContent){score+=20;done+=2;beep(800);open=[];if(done==16)msg.textContent='🎉 You Win! Score '+score}
 else{beep(200);setTimeout(()=>{open.forEach(x=>x.textContent='✝️');open=[]},800)}update()}};opts.appendChild(b)})}
 </script></body></html>
+<script>
+let playerAnswers = [];
+
+function saveAnswer(question, yourAnswer, correctAnswer) {
+  playerAnswers.push({
+    question: question,
+    yourAnswer: yourAnswer,
+    correctAnswer: correctAnswer,
+    correct: yourAnswer === correctAnswer
+  });
+}
+
+function showAnswers() {
+  let correct = playerAnswers.filter(a => a.correct);
+  let wrong = playerAnswers.filter(a => !a.correct);
+
+  let html = "<h2>✅ You got correct (" + correct.length + ")</h2>";
+  correct.forEach((a, i) => {
+    html += "<p>" + (i+1) + ". " + a.question + "<br><b>" + a.correctAnswer + "</b></p>";
+  });
+
+  html += "<h2>❌ You got wrong (" + wrong.length + ")</h2>";
+  wrong.forEach((a, i) => {
+    html += "<p>" + (i+1) + ". " + a.question + "<br>Your answer: " + a.yourAnswer + "<br><b>Correct answer: " + a.correctAnswer + "</b></p>";
+  });
+
+  document.body.innerHTML += "<div style='text-align:left;max-width:600px;margin:20px auto;padding:15px'>" + html + "</div>";
+}
+</script>
