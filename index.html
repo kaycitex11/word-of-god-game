@@ -69,12 +69,12 @@ const T=[
 ["Adam was the first man.",["True","False"],0],["Mary was the mother of Jesus.",["True","False"],0],
 ["Peter denied Jesus 3 times.",["True","False"],0],["The Bible has 100 books.",["True","False"],1],
 ["Jesus rose on Sunday.",["True","False"],0]];
-let list=[],i=0,score=0,lives=7,timer,time=15,limit=20;
+let list=[],i=0,score=0,lives=5,timer,time=15,limit=20;
 best.textContent=localStorage.best||0;
 function beep(f){try{let a=new AudioContext(),o=a.createOscillator();o.frequency.value=f;o.connect(a.destination);o.start();o.stop(a.currentTime+.2)}catch(e){}}
 function start(m){limit=level.value=='Easy'?20:level.value=='Medium'?15:10;
 list={quiz:Q,verse:V,who:W,tf:T}[m].slice().sort(()=>Math.random()-.5).slice(0,15);
-i=0;score=0;lives=3;opts.className='';show()}
+i=0;score=0;lives=5;opts.className='';show()}
 function show(){menu.style.display='none';game.style.display='block';
 if(i>=list.length||lives<=0){q.textContent=lives<=0?'💔 Game Over':'🎉 You Finished 15 Questions!';opts.innerHTML='';prog.textContent='';msg.textContent='Final Score: '+score+' / 150';if(score>(localStorage.best||0))localStorage.best=score;update();return}
 let x=list[i];prog.textContent=(i+1)+' / 15';q.textContent=x[0];opts.innerHTML='';msg.textContent='';
@@ -86,7 +86,7 @@ update();setTimeout(()=>{i++;show()},1200)}
 function update(){document.getElementById('score').textContent=score;document.getElementById('lives').textContent=lives;document.getElementById('time').textContent=time}
 function memory(){menu.style.display='none';game.style.display='block';q.textContent='Match the pairs';prog.textContent='';msg.textContent='';opts.className='grid';opts.innerHTML='';
 let cards=['Noah','Ark','David','Goliath','Moses','Red Sea','Jesus','Cross','Noah','Ark','David','Goliath','Moses','Red Sea','Jesus','Cross'].sort(()=>Math.random()-.5);
-let open=[],done=0;score=0;lives=3;time=0;update();
+let open=[],done=0;score=0;lives=5;time=0;update();
 cards.forEach(c=>{let b=document.createElement('button');b.className='mem';b.textContent='✝️';b.onclick=()=>{if(b.textContent!='✝️')return;b.textContent=c;open.push(b);
 if(open.length==2){let pair={'Noah':'Ark','Ark':'Noah','David':'Goliath','Goliath':'David','Moses':'Red Sea','Red Sea':'Moses','Jesus':'Cross','Cross':'Jesus'};
 if(pair[open[0].textContent]==open[1].textContent){score+=20;done+=2;beep(800);open=[];if(done==16)msg.textContent='🎉 You Win! Score '+score}
